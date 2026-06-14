@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寻乌调查 — 毛泽东</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css" />
+  <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.min.js"></script>
+  <style>
+    :root {
+      --accent:  #e8643a;
+      --accent2: #4fc3f7;
+      --success: #81c784;
+      --warn:    #ffb74d;
+    }
+    .reveal { font-family: 'Segoe UI', 'Noto Sans SC', sans-serif; }
+    .reveal h1, .reveal h2, .reveal h3 { font-family: 'Segoe UI', 'Noto Sans SC', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+    .reveal h1 { font-size: 2.2em; }
+    .reveal h2 { font-size: 1.5em; color: var(--accent2); }
+    .reveal .progress { color: var(--accent); }
+    .reveal .fragment { opacity: 0.15; }
+    .reveal .fragment.visible { opacity: 1; transition: opacity 0.4s; }
+
+    /* Title */
+    .title-slide { text-align: center; }
+    .title-slide .tag { display: inline-block; background: var(--accent); color: #fff; padding: 4px 14px; border-radius: 20px; font-size: 0.55em; letter-spacing: 0.08em; margin-bottom: 0.8em; font-weight: 600; }
+    .title-slide .subtitle { font-size: 0.75em; color: #aaa; margin-top: 0.5em; }
+    .title-slide .author { margin-top: 2em; font-size: 0.5em; color: #888; }
+
+    /* Stat */
+    .stat-row { display: flex; gap: 20px; justify-content: center; margin-top: 1em; flex-wrap: wrap; }
+    .stat-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 20px 26px; text-align: center; flex: 1; min-width: 120px; }
+    .stat-card .num { font-size: 1.8em; font-weight: 800; color: var(--accent); line-height: 1; }
+    .stat-card .label { font-size: 0.42em; color: #ccc; margin-top: 6px; }
+
+    /* Adv grid */
+    .adv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 0.6em; }
+    .adv-card { background: rgba(255,255,255,0.05); border-top: 4px solid var(--accent2); border-radius: 8px; padding: 14px 10px; text-align: center; }
+    .adv-card .adv-icon { margin-bottom: 8px; }
+    .adv-card .adv-icon img { width: 52px; height: 52px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 0 10px rgba(79,195,247,0.6)); }
+    .adv-card .adv-title { font-size: 0.48em; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+    .adv-card .adv-desc { font-size: 0.36em; color: #bbb; line-height: 1.6; }
+
+    /* VS */
+    .vs-grid { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; align-items: start; margin-top: 0.6em; }
+    .vs-col { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 18px; }
+    .vs-col.left-col { border-top: 3px solid var(--accent2); }
+    .vs-col.right-col { border-top: 3px solid var(--warn); }
+    .vs-label { font-size: 0.7em; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.05em; }
+    .vs-label.left { color: var(--accent2); }
+    .vs-label.right { color: var(--warn); }
+    .vs-center { display: flex; align-items: center; justify-content: center; font-size: 1.4em; font-weight: 900; color: #555; }
+    .vs-col ul { font-size: 0.42em; list-style: none; padding: 0; margin: 0; }
+    .vs-col ul li { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .vs-col ul li:last-child { border-bottom: none; }
+    .vs-col ul li::before { content: "✦ "; opacity: 0.5; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 36px; margin-top: 0.8em; }
+    .timeline::before { content: ''; position: absolute; left: 14px; top: 4px; bottom: 4px; width: 2px; background: rgba(255,255,255,0.2); }
+    .timeline-item { position: relative; margin-bottom: 18px; font-size: 0.46em; }
+    .timeline-item::before { content: ''; position: absolute; left: -28px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid #1a1a2e; }
+    .timeline-item .ti-date { color: var(--accent); font-weight: 700; font-size: 1.1em; margin-bottom: 2px; }
+    .timeline-item .ti-text { color: #ccc; }
+
+    /* Quote */
+    .quote-box { background: rgba(255,255,255,0.05); border-left: 4px solid var(--accent); border-radius: 8px; padding: 20px 24px; margin: 0.8em 0; font-size: 0.55em; color: #ddd; font-style: italic; line-height: 1.7; }
+    .quote-author { font-size: 0.4em; color: #888; text-align: right; margin-top: 8px; font-style: normal; }
+
+    /* Conclusion */
+    .conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0.8em; }
+    .conclusion-card { border-radius: 10px; padding: 18px; font-size: 0.44em; }
+    .conclusion-card.positive { background: rgba(79,195,247,0.12); border: 1px solid rgba(79,195,247,0.35); }
+    .conclusion-card.caution { background: rgba(255,183,77,0.1); border: 1px solid rgba(255,183,77,0.3); }
+    .conclusion-card .cc-title { font-size: 1.3em; font-weight: 700; margin-bottom: 8px; }
+    .conclusion-card.positive .cc-title { color: var(--accent2); }
+    .conclusion-card.caution .cc-title { color: var(--warn); }
+    .conclusion-card ul { list-style: none; padding: 0; margin: 0; color: #ccc; line-height: 1.8; }
+    .conclusion-card ul li::before { content: "→ "; opacity: 0.6; }
+
+    /* End */
+    .end-slide { text-align: center; }
+    .end-slide .big { font-size: 3em; margin-bottom: 0.2em; }
+    .end-slide .tagline { font-size: 0.65em; color: #aaa; }
+
+    /* Word cloud */
+    #wordcloud-canvas { display: block; margin: 0 auto; background: rgba(255,255,255,0.03); border-radius: 12px; }
+    .wc-input-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+    .wc-input-row input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #eee; padding: 8px 14px; border-radius: 8px; font-size: 0.42em; width: 220px; }
+    .wc-input-row button { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 0.42em; cursor: pointer; font-weight: 600; }
+
+    /* Pie chart */
+    .pie-container { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 0.6em; }
+    .pie-legend { font-size: 0.38em; color: #ccc; line-height: 2; }
+    .pie-legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+    /* Land bar */
+    .land-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin-top: 0.8em; }
+    .land-bar div { display: flex; align-items: center; justify-content: center; font-size: 0.36em; font-weight: 700; color: #fff; }
+    .land-legend { display: flex; gap: 20px; justify-content: center; margin-top: 0.4em; font-size: 0.38em; color: #ccc; }
+    .land-legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+    /* Exploit list */
+    .exploit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 0.6em; }
+    .exploit-card { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 14px; border-top: 3px solid var(--accent); }
+    .exploit-card .ec-title { font-size: 0.5em; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .exploit-card ul { font-size: 0.36em; list-style: none; padding: 0; margin: 0; color: #bbb; line-height: 1.8; }
+    .exploit-card ul li::before { content: "▸ "; opacity: 0.5; }
+
+    /* 17 items grid */
+    .items-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 0.6em; }
+    .item-chip { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 0.36em; color: #ccc; }
+    .item-chip .ic-num { color: var(--accent); font-weight: 800; font-size: 1.3em; display: block; margin-bottom: 4px; }
+
+    /* Viz slider */
+    #viz-slider { width: 80%; margin: 12px auto 0; display: block; accent-color: var(--accent2); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ====== Slide 1: Cover ====== -->
+    <section data-background-image="images/cover.png" data-background-opacity="0.35" data-background-size="cover">
+      <div class="title-slide">
+        <div class="tag">1930 年 5 月 · 江西</div>
+        <h1>寻乌调查</h1>
+        <h2 style="color:var(--accent); margin-top:0.2em;">毛泽东</h2>
+        <p class="subtitle">没有调查，没有发言权</p>
+        <p class="author">红四军 · 寻乌调查会 · 十余天</p>
+      </div>
+    </section>
+
+    <!-- ====== Slide 2: Background ====== -->
+    <section>
+      <h2>调查缘起</h2>
+      <div class="timeline fragment">
+        <div class="timeline-item">
+          <div class="ti-date">此前七次调查</div>
+          <div class="ti-text">湘潭、湘乡、衡山、醴陵、长沙、永新、宁冈——湖南五个因杨开慧遇害而损失</div>
+        </div>
+        <div class="timeline-item">
+          <div class="ti-date">1930 年 5 月</div>
+          <div class="ti-text">红四军进驻寻乌，部队分在安远、寻乌、平远做群众工作，因此有时间开调查会</div>
+        </div>
+        <div class="timeline-item">
+          <div class="ti-date">十余天 · 11 位受访者</div>
+          <div class="ti-text">古柏（组织者）、郭友梅（商会长）、范大明（贫农）、赵镜清（中农）、刘亮凡（乡苏主席）等，包括秀才、赌场主、铸铁工</div>
+        </div>
+        <div class="timeline-item">
+          <div class="ti-date">动机</div>
+          <div class="ti-text">"对于中国的富农问题我还没有全般了解的时候，同时我对于商业状况是完全的门外汉"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 3: Word Cloud ====== -->
+    <section id="slide-wordcloud">
+      <h2>💭 你认为 1930 年寻乌最紧迫的社会问题是什么？</h2>
+      <canvas id="wordcloud-canvas" width="700" height="320"></canvas>
+      <div class="wc-input-row">
+        <input id="wc-input" type="text" placeholder="输入关键词后按回车…" maxlength="20" />
+        <button id="wc-btn">提交</button>
+      </div>
+    </section>
+
+    <!-- ====== Slide 4: Five Chapters ====== -->
+    <section>
+      <h2>五章结构</h2>
+      <div class="adv-grid">
+        <div class="adv-card fragment">
+          <div class="adv-icon"><img src="images/icon_gov.png" alt="政治区划"></div>
+          <div class="adv-title">第一章</div>
+          <div class="adv-desc">政治区划<br/>七区四厢十二堡</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-icon"><img src="images/icon_road.png" alt="交通"></div>
+          <div class="adv-title">第二章</div>
+          <div class="adv-desc">交通<br/>水路·陆路·电报·邮政</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-icon"><img src="images/icon_shop.png" alt="商业"></div>
+          <div class="adv-title">第三章</div>
+          <div class="adv-desc">商业<br/>门岭↔梅县·23种行业</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-icon"><img src="images/icon_wheat.png" alt="土地关系"></div>
+          <div class="adv-title">第四章</div>
+          <div class="adv-desc">旧有土地关系<br/>人口·地主·剥削</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-icon"><img src="images/icon_fist.png" alt="土地斗争"></div>
+          <div class="adv-title">第五章</div>
+          <div class="adv-desc">土地斗争<br/>17个分配问题</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 5: Political Districts ====== -->
+    <section>
+      <h2>第一章：政治区划</h2>
+      <div class="stat-row fragment">
+        <div class="stat-card"><div class="num">7</div><div class="label">区</div></div>
+        <div class="stat-card"><div class="num">4</div><div class="label">厢</div></div>
+        <div class="stat-card"><div class="num">12</div><div class="label">堡</div></div>
+      </div>
+      <div style="font-size:0.42em; color:#bbb; margin-top:1em; line-height:2;" class="fragment">
+        <b style="color:var(--accent2)">城区</b>：东西南北四厢，全县政治中心<br/>
+        <b style="color:var(--accent2)">仁丰区</b>（篁乡堡）：公平圩、菖蒲圩<br/>
+        <b style="color:var(--accent2)">双桥区</b>（双桥堡）：十三段，留车为中心<br/>
+        <b style="color:var(--accent2)">南八区</b>：南桥+八富两堡，牛斗光为中心<br/>
+        <b style="color:var(--accent2)">兼三区</b>：项山+腰古+滋溪，吉潭为中心<br/>
+        <b style="color:var(--accent2)">澄江区</b>：寻乌+大墩+桂岭，澄江圩为中心<br/>
+        <b style="color:var(--accent2)">三水区</b>：三标+水源，三标圩为中心
+      </div>
+      <div class="quote-box fragment">
+        寻乌介在闽粤赣三省的交界，明了了这个县的情况，三省交界各县的情况大概相差不远。
+        <div class="quote-author">— 毛泽东</div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 6: Transportation ====== -->
+    <section>
+      <h2>第二章：交通</h2>
+      <div class="vs-grid fragment">
+        <div class="vs-col left-col">
+          <div class="vs-label left">水路</div>
+          <ul>
+            <li>寻乌水 → 东江上游 → 惠州</li>
+            <li>船可通到澄江</li>
+            <li>三大圩场：澄江、吉潭、留车</li>
+          </ul>
+        </div>
+        <div class="vs-center">VS</div>
+        <div class="vs-col right-col">
+          <div class="vs-label right">陆路</div>
+          <ul>
+            <li>四条大路从石排下出发</li>
+            <li>通筠门岭(兴国)、安远、梅县、兴宁</li>
+            <li>运输靠人肩 + 骡马</li>
+            <li>大宗货物：盐、豆</li>
+          </ul>
+        </div>
+      </div>
+      <div style="font-size:0.38em; color:#999; margin-top:0.8em;" class="fragment">
+        电报：原在吉潭 → 民国11年移至县城 | 邮政：三等邮局，汇款 ≤ 200元
+      </div>
+    </section>
+
+    <!-- ====== Slide 7: Commerce Overview (VIZ) ====== -->
+    <section>
+      <h2>第三章：商业概况</h2>
+      <div style="position:relative; height:340px; border-radius:12px; overflow:hidden;">
+        <div id="viz-before" style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,195,247,0.15),rgba(79,195,247,0.05));display:flex;flex-direction:column;justify-content:center;padding:30px;">
+          <div style="font-size:0.55em;font-weight:700;color:var(--accent2);margin-bottom:12px;">输入方向 — 从外地到寻乌</div>
+          <ul style="font-size:0.38em;color:#ccc;list-style:none;padding:0;line-height:2;">
+            <li>✦ 门岭方向：米、豆（值几十万元）、茶油</li>
+            <li>✦ 安远方向：鸡（年108万元）、牛（年13.28万元）、猪（年22.5万元）</li>
+            <li>✦ 惠州方向：盐、洋货</li>
+            <li>✦ 梅县方向：洋货、布匹、洋纱</li>
+          </ul>
+        </div>
+        <div id="viz-after" style="position:absolute;inset:0;clip-path:inset(0 100% 0 0);background:linear-gradient(135deg,rgba(232,100,58,0.15),rgba(232,100,58,0.05));display:flex;flex-direction:column;justify-content:center;padding:30px;">
+          <div style="font-size:0.55em;font-weight:700;color:var(--accent);margin-bottom:12px;">输出方向 — 从寻乌到外地</div>
+          <ul style="font-size:0.38em;color:#ccc;list-style:none;padding:0;line-height:2;">
+            <li>✦ 梅县方向：茶油、豆子、纸、木材</li>
+            <li>✦ 潮汕方向：鸡（经松口转汕头）</li>
+            <li>✦ 惠州方向：纸、香菇</li>
+            <li>✦ 门岭方向：少量米</li>
+          </ul>
+        </div>
+        <div id="viz-divider" style="position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(to bottom,transparent,#4fc3f7,transparent);box-shadow:0 0 12px #4fc3f7;pointer-events:none;"></div>
+      </div>
+      <input id="viz-slider" type="range" min="0" max="100" value="0" />
+      <div style="display:flex;justify-content:space-between;font-size:0.34em;color:#888;padding:0 10%;">
+        <span>← 输入</span><span>拖动滑杆对比 →</span><span>输出 →</span>
+      </div>
+    </section>
+
+    <!-- ====== Slide 8: Xunwu City Commerce ====== -->
+    <section>
+      <h2>寻乌城的商业</h2>
+      <div style="font-size:0.4em;color:#aaa;margin-bottom:0.5em;">"寻乌城是什么？——一个不到三千人的手工业商品交换场所"</div>
+      <div class="items-grid fragment">
+        <div class="item-chip"><span class="ic-num">盐</span>从惠州来<br/>政府专卖</div>
+        <div class="item-chip"><span class="ic-num">杂货</span>最大行业<br/>洋货渐多</div>
+        <div class="item-chip"><span class="ic-num">油</span>茶油为主<br/>年值15万</div>
+        <div class="item-chip"><span class="ic-num">豆</span>豆子比油<br/>多一倍</div>
+        <div class="item-chip"><span class="ic-num">屠坊</span>每圩杀猪<br/>十余头</div>
+        <div class="item-chip"><span class="ic-num">酒</span>黄酒、水酒<br/>农家自酿</div>
+        <div class="item-chip"><span class="ic-num">水货</span>海带、咸鱼<br/>糖、虾</div>
+        <div class="item-chip"><span class="ic-num">药材</span>本城无出产<br/>全靠外进</div>
+        <div class="item-chip"><span class="ic-num">黄烟</span>从梅县来<br/>畅销</div>
+        <div class="item-chip"><span class="ic-num">裁缝</span>三家店<br/>手工缝制</div>
+        <div class="item-chip"><span class="ic-num">伞</span>纸伞为主<br/>本地做</div>
+        <div class="item-chip"><span class="ic-num">娼妓</span>暗娼十余人<br/>社会痼疾</div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 9: Population & Land Distribution ====== -->
+    <section data-background-image="images/population.png" data-background-opacity="0.15" data-background-size="cover">
+      <h2>第四章：农村人口与田地分配</h2>
+      <div class="stat-row fragment" style="margin-bottom:0.6em;">
+        <div class="stat-card"><div class="num">70<span style="font-size:0.5em">%</span></div><div class="label">贫农（不够食欠债）</div></div>
+        <div class="stat-card"><div class="num">18.3<span style="font-size:0.5em">%</span></div><div class="label">中农（够食不欠债）</div></div>
+        <div class="stat-card"><div class="num">4<span style="font-size:0.5em">%</span></div><div class="label">富农</div></div>
+        <div class="stat-card"><div class="num">3.4<span style="font-size:0.5em">%</span></div><div class="label">地主</div></div>
+      </div>
+      <div style="font-size:0.44em; color:var(--accent2); font-weight:700; margin-bottom:4px;">旧有田地分配</div>
+      <div class="land-bar fragment">
+        <div style="width:40%; background:var(--accent2);">公田 40%</div>
+        <div style="width:30%; background:var(--accent);">地主 30%</div>
+        <div style="width:30%; background:var(--success);">农民 30%</div>
+      </div>
+      <div class="quote-box fragment">
+        70%的贫农只占30%的田地，而3.4%的地主加上公田控制了70%——这就是寻乌土地问题的核心。
+      </div>
+    </section>
+
+    <!-- ====== Slide 10: Public & Private Landlords ====== -->
+    <section>
+      <h2>公共地主 vs 个人地主</h2>
+      <div class="vs-grid fragment">
+        <div class="vs-col left-col">
+          <div class="vs-label left">公共地主（占公田100%）</div>
+          <ul>
+            <li><b>祖宗地主</b>：占全部土地24%，占公田60%</li>
+            <li><b>神道地主</b>：神、坛、社、庙、寺、观六种</li>
+            <li><b>政治地主</b>：考棚、宾兴、孔庙、学租等</li>
+            <li>公田设立名义为祭祀，实为留后路</li>
+            <li>贫苦子孙闹分公田 → 氏族内部阶级斗争</li>
+          </ul>
+        </div>
+        <div class="vs-center">VS</div>
+        <div class="vs-col right-col">
+          <div class="vs-label right">个人地主（占土地30%）</div>
+          <ul>
+            <li><b>大地主</b>：收租500石以上，占0.04%</li>
+            <li><b>中地主</b>：收租200-500石，占0.4%</li>
+            <li><b>小地主</b>：收租200石以下，占3%</li>
+            <li>小地主又分破落户（1%）和新发户（2%）</li>
+            <li>新发户即"半地主性的富农"</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 11: Exploitation ====== -->
+    <section data-background-image="images/exploitation.png" data-background-opacity="0.18" data-background-size="cover">
+      <h2>剥削状况</h2>
+      <div class="exploit-grid fragment">
+        <div class="exploit-card">
+          <div class="ec-title">地租剥削</div>
+          <ul>
+            <li>见面分割制</li>
+            <li>量租制</li>
+            <li>"禾头根下毛饭吃"</li>
+            <li>批田、批头钱</li>
+            <li>铁租（灾年不减）</li>
+            <li>劳役：担水、砍柴、送礼</li>
+          </ul>
+        </div>
+        <div class="exploit-card">
+          <div class="ec-title">高利剥削</div>
+          <ul>
+            <li>钱利：月息3%-10%</li>
+            <li>谷利：借一担还两担</li>
+            <li>油利：加利50%</li>
+            <li>卖奶子（卖儿还债）</li>
+            <li>打会：互助式储蓄</li>
+          </ul>
+        </div>
+        <div class="exploit-card">
+          <div class="ec-title">税捐剥削</div>
+          <ul>
+            <li>钱粮（田赋）</li>
+            <li>烟酒印花税</li>
+            <li>屠宰税</li>
+            <li>护商捐</li>
+            <li>牛捐、赌博捐</li>
+            <li>派款借款</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-box fragment">
+        "要衫裤着去捞"——农民辛苦一年，连衣服都穿不上，还得下田捞取禾穗充饥。
+      </div>
+    </section>
+
+    <!-- ====== Slide 12: Land Struggle Overview ====== -->
+    <section>
+      <h2>第五章：土地斗争 — 17个问题</h2>
+      <div class="items-grid">
+        <div class="item-chip fragment"><span class="ic-num">①</span>分配土地的方法</div>
+        <div class="item-chip fragment"><span class="ic-num">②</span>山林分配</div>
+        <div class="item-chip fragment"><span class="ic-num">③</span>池塘分配</div>
+        <div class="item-chip fragment"><span class="ic-num">④</span>房屋分配</div>
+        <div class="item-chip fragment"><span class="ic-num">⑤</span>区域标准</div>
+        <div class="item-chip fragment"><span class="ic-num">⑥</span>游民分田</div>
+        <div class="item-chip fragment"><span class="ic-num">⑦</span>得田数量</div>
+        <div class="item-chip fragment"><span class="ic-num">⑧</span>留公田</div>
+        <div class="item-chip fragment"><span class="ic-num">⑨</span>分配快慢</div>
+        <div class="item-chip fragment"><span class="ic-num">⑩</span>一个"平"字</div>
+        <div class="item-chip fragment"><span class="ic-num">⑪</span>抵抗平田</div>
+        <div class="item-chip fragment"><span class="ic-num">⑫</span>原耕总合分配</div>
+        <div class="item-chip fragment"><span class="ic-num">⑬</span>莳田后处理</div>
+        <div class="item-chip fragment"><span class="ic-num">⑭</span>非农分田</div>
+        <div class="item-chip fragment"><span class="ic-num">⑮</span>废债问题</div>
+        <div class="item-chip fragment"><span class="ic-num">⑯</span>土地税</div>
+        <div class="item-chip fragment"><span class="ic-num">⑰</span>妇女问题</div>
+        <div class="item-chip" style="border-color:var(--accent);background:rgba(232,100,58,0.1);"><span class="ic-num">★</span>核心：照人口平分<br/>占已分配区80%</div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 13: Land Distribution Core ====== -->
+    <section>
+      <h2>分田核心：照人口平分</h2>
+      <div style="font-size:0.42em; color:#aaa; margin-bottom:0.5em;">县革命委员会提出四种方案，由群众代表讨论选择：</div>
+      <div class="adv-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="adv-card fragment" style="border-top-color:var(--accent);">
+          <div class="adv-title" style="color:var(--accent);">方案一 ✅</div>
+          <div class="adv-desc">照人口平分<br/>不分男女老少<br/><b>80%地区采用</b></div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-title">方案二</div>
+          <div class="adv-desc">照劳动力分配<br/>壮年分全田<br/>老幼分半田</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-title">方案三</div>
+          <div class="adv-desc">照生活财源<br/>有手艺者少分<br/>无职业者多分</div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-title">方案四</div>
+          <div class="adv-desc">照土地肥瘦<br/>肥田少分<br/>瘦田多分</div>
+        </div>
+      </div>
+      <div class="quote-box fragment">
+        全县只有20%的地方没有分配土地。已经分配的，照人口平分法占80%。可见"平"字在农民心中根深蒂固。
+      </div>
+    </section>
+
+    <!-- ====== Slide 14: Debt & Tax & Women ====== -->
+    <section>
+      <h2>废债 · 土地税 · 妇女</h2>
+      <div class="conclusion-grid fragment">
+        <div class="conclusion-card caution">
+          <div class="cc-title">废债问题</div>
+          <ul>
+            <li>废除高利贷：月息超过2分的不还</li>
+            <li>普通借贷关系区分处理</li>
+            <li>工农与地主富农之间的债一概不还</li>
+            <li>工农互相之间的债仍要还</li>
+          </ul>
+        </div>
+        <div class="conclusion-card positive">
+          <div class="cc-title">土地税</div>
+          <ul>
+            <li>按田地肥瘦分三等</li>
+            <li>上等田：交15%</li>
+            <li>中等田：交10%</li>
+            <li>下等田：交5%</li>
+            <li>比国民党田赋大幅减轻</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-box fragment" style="margin-top:0.4em;">
+        土地斗争中的妇女——寻乌妇女在土地革命中获得婚姻自由，反对买卖婚姻，但离婚后男方索回彩礼引发大量纠纷。
+      </div>
+    </section>
+
+    <!-- ====== Slide 15: Significance ====== -->
+    <section data-background-image="images/significance.png" data-background-opacity="0.25" data-background-size="cover">
+      <h2>调查的意义</h2>
+      <div class="conclusion-grid fragment">
+        <div class="conclusion-card positive">
+          <div class="cc-title">方法论贡献</div>
+          <ul>
+            <li>开调查会——与各阶层11人座谈十余天</li>
+            <li>解剖麻雀——一个县说清三省交界</li>
+            <li>阶级分析——从经济数据推导阶级关系</li>
+            <li>"没有调查，没有发言权"</li>
+          </ul>
+        </div>
+        <div class="conclusion-card caution">
+          <div class="cc-title">自我批评</div>
+          <ul>
+            <li>"这个调查有个大缺点，就是没有分析中农、雇农与流氓"</li>
+            <li>"旧有土地分配上面，没有把富农、中农、贫农的土地分开来讲"</li>
+            <li>坦诚不足，更显调查精神之可贵</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stat-row fragment" style="margin-top:0.8em;">
+        <div class="stat-card"><div class="num">5</div><div class="label">章</div></div>
+        <div class="stat-card"><div class="num">11</div><div class="label">受访者</div></div>
+        <div class="stat-card"><div class="num">10+</div><div class="label">天</div></div>
+        <div class="stat-card"><div class="num">8万</div><div class="label">字</div></div>
+      </div>
+    </section>
+
+    <!-- ====== Slide 16: Ending ====== -->
+    <section data-background-image="images/ending.png" data-background-opacity="0.4" data-background-size="cover">
+      <div class="end-slide">
+        <div class="big">📝</div>
+        <h1 style="color:var(--accent2);">没有调查<br/>没有发言权</h1>
+        <p class="tagline">—— 毛泽东《寻乌调查》· 1930</p>
+        <p style="font-size:0.4em; color:#666; margin-top:2em;">思考：在数据分析如此便捷的今天，我们是否还需要像毛泽东那样"下大力来做调查"？</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  transition: 'slide',
+  transitionSpeed: 'default',
+  backgroundTransition: 'fade',
+  center: true,
+  progress: true,
+  controls: true,
+  slideNumber: 'c/t',
+  plugins: []
+});
+
+// === VIZ slider ===
+document.getElementById('viz-slider').addEventListener('input', function() {
+  const v = +this.value;
+  document.getElementById('viz-after').style.clipPath = 'inset(0 ' + (100-v) + '% 0 0)';
+  document.getElementById('viz-divider').style.left = v + '%';
+});
+
+// === Word Cloud ===
+const wcWords = [
+  ['土地分配', 60], ['高利贷', 50], ['地主剥削', 55], ['贫农', 65],
+  ['商业', 40], ['税收', 45], ['人口', 35], ['交通', 30],
+  ['调查方法', 45], ['平分土地', 50], ['废债', 40], ['妇女解放', 35]
+];
+let wcData = [...wcWords];
+
+function drawWordCloud() {
+  const canvas = document.getElementById('wordcloud-canvas');
+  WordCloud(canvas, {
+    list: wcData,
+    gridSize: 8,
+    weightFactor: 3,
+    fontFamily: 'Noto Sans SC, sans-serif',
+    color: function() {
+      const colors = ['#e8643a','#4fc3f7','#81c784','#ffb74d','#fff'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    },
+    backgroundColor: 'transparent',
+    rotateRatio: 0.3,
+    shuffle: true
+  });
+}
+
+function addWordCloudWord(word) {
+  if (!word || word.length > 20) return;
+  const existing = wcData.find(d => d[0] === word);
+  if (existing) { existing[1] += 10; }
+  else { wcData.push([word, 30]); }
+  drawWordCloud();
+}
+
+document.getElementById('wc-btn').addEventListener('click', function() {
+  const input = document.getElementById('wc-input');
+  addWordCloudWord(input.value.trim());
+  input.value = '';
+});
+document.getElementById('wc-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    addWordCloudWord(this.value.trim());
+    this.value = '';
+  }
+});
+
+// Re-draw word cloud on slide change
+Reveal.on('slidechanged', function(e) {
+  if (e.currentSlide && e.currentSlide.id === 'slide-wordcloud') {
+    setTimeout(drawWordCloud, 200);
+  }
+});
+
+// Initial draw
+setTimeout(drawWordCloud, 500);
+</script>
+</body>
+</html>
